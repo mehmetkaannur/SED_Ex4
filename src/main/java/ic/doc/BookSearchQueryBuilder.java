@@ -1,5 +1,7 @@
 package ic.doc;
 
+import ic.doc.catalogues.Catalogue;
+
 public class BookSearchQueryBuilder {
 
   private String name1;
@@ -7,6 +9,7 @@ public class BookSearchQueryBuilder {
   private String title;
   private Integer date1;
   private Integer date2;
+  private Catalogue catalogue;
 
   private BookSearchQueryBuilder() {}
 
@@ -39,8 +42,13 @@ public class BookSearchQueryBuilder {
     return this;
   }
 
+  public BookSearchQueryBuilder withCatalogue(Catalogue catalogue) {
+    this.catalogue = catalogue;
+    return this;
+  }
+
   public BookSearchQuery build() {
-    BookSearchQuery query = new BookSearchQuery(name1, name2, title, date1, date2);
+    BookSearchQuery query = new BookSearchQuery(name1, name2, title, date1, date2, catalogue);
     return query;
   }
 
