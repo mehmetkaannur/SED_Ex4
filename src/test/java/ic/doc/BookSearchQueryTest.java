@@ -1,5 +1,6 @@
 package ic.doc;
 
+import static ic.doc.BookSearchQueryBuilder.aQuery;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
@@ -12,7 +13,7 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueByAuthorSurname() {
 
-    List<Book> books = new BookSearchQuery(null, "dickens", null, null, null).execute();
+    List<Book> books = aQuery().withName2("dickens").build().execute();
 
     assertThat(books.size(), is(2));
     assertTrue(books.get(0).matchesAuthor("dickens"));
@@ -21,7 +22,7 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueByAuthorFirstname() {
 
-    List<Book> books = new BookSearchQuery("Jane", null, null, null, null).execute();
+    List<Book> books = aQuery().withName1("Jane").build().execute();
 
     assertThat(books.size(), is(2));
     assertTrue(books.get(0).matchesAuthor("Austen"));
@@ -30,7 +31,7 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueByTitle() {
 
-    List<Book> books = new BookSearchQuery(null, null, "Two Cities", null, null).execute();
+    List<Book> books = aQuery().withTitle("Two Cities").build().execute();
 
     assertThat(books.size(), is(1));
     assertTrue(books.get(0).matchesAuthor("dickens"));
@@ -39,7 +40,7 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueBeforeGivenPublicationYear() {
 
-    List<Book> books = new BookSearchQuery(null, null, null, null, 1700).execute();
+    List<Book> books = aQuery().withDate2(1700).build().execute();
 
     assertThat(books.size(), is(1));
     assertTrue(books.get(0).matchesAuthor("Shakespeare"));
@@ -48,7 +49,7 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueAfterGivenPublicationYear() {
 
-    List<Book> books = new BookSearchQuery(null, null, null, 1950, null).execute();
+    List<Book> books = aQuery().withDate1(1950).build().execute();
 
     assertThat(books.size(), is(1));
     assertTrue(books.get(0).matchesAuthor("Golding"));
@@ -57,7 +58,7 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueWithCombinationOfParameters() {
 
-    List<Book> books = new BookSearchQuery(null, "dickens", null, null, 1840).execute();
+    List<Book> books = aQuery().withName1("dickens").withDate2(1840).build().execute();
 
     assertThat(books.size(), is(1));
     assertTrue(books.get(0).matchesAuthor("charles dickens"));
@@ -66,9 +67,19 @@ public class BookSearchQueryTest {
   @Test
   public void searchesForBooksInLibraryCatalogueWithCombinationOfTitleAndOtherParameters() {
 
-    List<Book> books = new BookSearchQuery(null, null, "of", 1800, 2000).execute();
+    List<Book> books = aQuery().withTitle("of").withDate1(1800).withDate2(2000).build().execute();;
 
     assertThat(books.size(), is(3));
     assertTrue(books.get(0).matchesAuthor("charles dickens"));
   }
+
+  @Test
+  public void searchesForBooksInLibraryCatalogueWithNonsensicalValues() {
+
+    List<Book> books = aQuery().withTitle("Baloogaloo").withDate1(3000).build().execute();;
+
+    assertThat(books.size(), is(0));
+  }
+
+
 }
